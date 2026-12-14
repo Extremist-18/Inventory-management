@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2430">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SiteLedger</title>
+<style>
+:root{--t1:#e6edf6;--t2:#fdebdd;--t3:#e7f0e3;--t4:#ece7f5;--t5:#f8e4e4;--bg:#e9ecf0;--surf:#ffffff;--ink:#14181d;--mute:#5a6572;--line:#ccd3db;--accent:#c2410c;--onaccent:#fff;--warn:#a96a00;--bad:#b3261e;--hd:#1f2430;--hdink:#f3f5f8}
+@media(prefers-color-scheme:dark){:root{--t1:#1a2433;--t2:#33231a;--t3:#1d2c1f;--t4:#262236;--t5:#3a2020;--bg:#0e1116;--surf:#171b22;--ink:#e8ecf1;--mute:#9aa6b4;--line:#2b323c;--accent:#fb923c;--onaccent:#1a1006;--warn:#e3b04b;--bad:#f2928b;--hd:#0a0c10;--hdink:#f3f5f8}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top,0) 0 calc(76px + env(safe-area-inset-bottom,0))}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:3px solid var(--accent);background:var(--hd);color:var(--hdink);position:sticky;top:0;z-index:5}
+header b{font-size:18px}
+header select{flex:1;min-width:0}
+header button{background:none;border:0;color:#aab3c0;font:inherit;padding:8px}
+.logo{height:30px;width:30px;display:block;color:var(--accent)}
+main{max-width:560px;margin:0 auto;padding:6px 16px 24px}
+h2{font-size:15px;font-weight:700;color:var(--mute);margin:22px 0 6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row .n{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap}
+.row .u{font-size:14px;font-weight:500;color:var(--mute);margin-left:4px;letter-spacing:0}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row .sm{margin:8px 6px 0 0}
+label{display:block;font-weight:600;margin:14px 0 5px}
+input,select{width:100%;font:inherit;padding:13px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--surf);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button.go{width:100%;margin-top:20px;padding:15px;font:inherit;font-weight:700;border:0;border-radius:4px;background:var(--accent);color:var(--onaccent)}
+button.go:disabled{opacity:.45}
+button.sm{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:6px;border:1.5px solid var(--accent);background:none;color:var(--accent)}
+.pv{margin-top:14px;padding:12px 14px;border-left:4px solid var(--accent);background:var(--surf);border-radius:0 4px 4px 0}
+.pv.bad{border-color:var(--bad)}
+.pv b{font-size:20px;font-variant-numeric:tabular-nums}
+.mu{color:var(--mute)}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;border:1.5px solid var(--mute);color:var(--mute);margin-left:6px}
+.seg{display:flex;margin-top:12px}
+.seg button{flex:1;padding:11px;font:inherit;font-weight:600;border:1.5px solid var(--accent);background:none;color:var(--accent)}
+.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg button.on{background:var(--accent);color:var(--onaccent)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;padding:14px 2px;font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--mute);border-top:3px solid transparent}
+nav button.on{color:var(--accent);border-top-color:var(--accent)}
+#t{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0));max-width:528px;margin:0 auto;padding:13px 16px;border-radius:4px;background:var(--ink);color:var(--bg);font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#t.show{opacity:1}#t.bad{background:var(--bad);color:#fff}
+.login{max-width:400px;margin:0 auto;padding:44px 20px}
+.login .logo{height:56px;width:56px;margin-bottom:14px}
+.login h1{font-size:30px;margin:0 0 4px;letter-spacing:-.5px}
+@media(prefers-reduced-motion:reduce){#t{transition:none}}
+.pk{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pk small{display:block;color:var(--mute);font-size:13px}
+.pk input{text-align:right;font-size:20px;font-weight:700}
+.rb{display:grid;grid-template-columns:1fr 100px 40px;gap:8px;margin-top:8px}
+.ln{display:grid;grid-template-columns:1fr 96px 40px;gap:8px;margin-top:8px}
+.ln .sm{padding:0}
+.sg{color:var(--mute);font-weight:600;margin-right:2px}
+.rb .sm{padding:0}
+.pw{position:relative}.pw input{padding-right:76px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--accent);font:inherit;font-weight:700;padding:8px 10px}
+
+/* sections: light tinted cards, collapsible on the Admin pages */
+.card{background:var(--tint,var(--t1));border:1px solid var(--line);border-radius:4px;border-left:4px solid var(--accent);margin:14px 0;padding:0 16px 6px}
+.card>summary,.card>.ch{list-style:none;cursor:pointer;font-weight:700;font-size:16px;padding:15px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:"+";font-size:22px;font-weight:500;color:var(--mute)}
+.card[open]>summary::after{content:"\2212"}
+.card[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+.card h3{font-size:14px;font-weight:700;color:var(--mute);margin:20px 0 4px}
+.card .row:last-of-type{border-bottom:0}
+.c1{--tint:var(--t1)}.c2{--tint:var(--t2)}.c3{--tint:var(--t3)}.c4{--tint:var(--t4)}.c5{--tint:var(--t5)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:14px;font-weight:600;padding:8px 13px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent)}
+.chips button.on{background:var(--accent);color:var(--onaccent)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.tile{background:var(--tint,var(--t1));border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.tile b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.tile span{font-size:13px;color:var(--mute)}
+nav{overflow-x:auto}
+nav button{flex:1 1 0;min-width:0;padding:14px 2px;font-size:12px;white-space:nowrap}
+.ck{display:flex;align-items:center;gap:10px;font-weight:500;margin:8px 0}
+.ck input{width:22px;height:22px;padding:0;margin:0}
+
+.row .n,.tile b,.pv b,.pk input{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+h1{letter-spacing:.2px}
+
+/* demo logins box on the login screen */
+.demo{margin-top:26px;padding:12px 14px;border:1.5px dashed var(--accent);border-radius:4px;background:var(--surf);font-size:14px}
+.demo b{display:block;margin-bottom:6px}
+.demo .dr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+.demo code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px}
+.demo small{color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="t" role="status" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=x=>Number(x).toLocaleString("en-IN",{maximumFractionDigits:3});
+const uuid=()=>"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=="x"?r:(r&3|8)).toString(16)});
+
+// API address: local dev talks to :8080, the hosted build goes through /api
+const API_URL=(location.hostname==="127.0.0.1"||location.hostname==="localhost")?"http://localhost:8080":"/api";
+const logo=`<svg class="logo" viewBox="0 0 32 32" role="img" aria-label="SiteLedger"><rect x="3" y="18" width="12" height="11" fill="currentColor"/><rect x="17" y="18" width="12" height="11" fill="currentColor" opacity=".55"/><rect x="10" y="5" width="12" height="11" fill="currentColor" opacity=".85"/></svg>`;
+
+const S={api:API_URL,token:"",user:null,sites:[],site:null,tab:"home",pm:"cast",ref:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem("sl")||"{}"))}catch(e){}
+S.api=API_URL;
+// remember the login across page refreshes
+const keep=()=>{try{localStorage.setItem("sl",JSON.stringify({token:S.token,user:S.user,sites:S.sites,site:S.site}))}catch(e){}};
+const ref=()=>S.ref||(S.ref=uuid());
+const isAdmin=()=>S.user&&S.user.role==="admin";
+
+// one place for every API request
+async function call(method,path,body){
+  const r=await fetch(S.api+path,{method,headers:{"Content-Type":"application/json",...(S.token?{Authorization:"Bearer "+S.token}:{})},body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&S.token){out();throw new Error("Session ended. Log in again.")}
+  if(!r.ok)throw new Error(j.error||("Server error "+r.status));
+  return j;
+}
+function toast(t,bad){const d=$("#t");d.textContent=t;d.className=bad?"show bad":"show";clearTimeout(toast.h);toast.h=setTimeout(()=>d.className="",3800)}
+function out(){S.token="";S.user=null;keep();draw()}
+
+const NETERR=["Failed to fetch","Load failed","NetworkError when attempting to fetch resource."];
+const fail=e=>toast(NETERR.includes(e.message)?"Could not reach the server, so this was probably NOT saved. Check your internet connection, then try again.":e.message,true);
+
+function loginView(){
+  $("#root").innerHTML=`<div class="login">${logo}<h1>SiteLedger</h1>
+  <label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none">
+  <label for="p">Password</label><div class="pw"><input id="p" type="password" autocomplete="current-password"><button type="button" id="sw" aria-pressed="false">Show</button></div>
+  <button class="go" id="lg">Log in</button>
+  <div class="demo">
+    <b>Try the demo</b>
+    <div class="dr"><span>Admin <small>(full access)</small><br><code>admin</code> / <code>9q424drs</code></span><button type="button" class="sm" data-fill="admin|9q424drs">Fill in</button></div>
+    <div class="dr"><span>Supervisor <small>(one site)</small><br><code>engineer</code> / <code>9q424drs</code></span><button type="button" class="sm" data-fill="engineer|9q424drs">Fill in</button></div>
+  </div></div>`;
+
+  $("#sw").onclick=()=>{const i=$("#p"),show=i.type==="password";i.type=show?"text":"password";$("#sw").textContent=show?"Hide":"Show";$("#sw").setAttribute("aria-pressed",show)};
+  $("#p").onkeydown=e=>{if(e.key==="Enter")$("#lg").click()};
+  document.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{
+    const [user,pass]=b.dataset.fill.split("|");
+    $("#u").value=user;
+    $("#p").value=pass;
+    $("#lg").focus();
+  });
+  $("#lg").onclick=async()=>{
+    try{
+      const r=await call("POST","/login",{username:$("#u").value.trim(),password:$("#p").value});
+      S.token=r.token;S.user=r.user;
+      const me=await call("GET","/me");
+      S.sites=me.sites;S.site=me.sites.some(s=>s.id===S.site)?S.site:(me.sites[0]||{}).id||null;
+      S.tab=r.user.role==="admin"?"home":"add";keep();draw();
+    }catch(e){fail(e)}
+  };
+}
+
+async function recipesPanel(sp, pt, ms){
+  // cement is picked separately when casting, so it is left out of the recipe materials
+  const mopts=ms.filter(m=>String(m.unit).toUpperCase()!=="BAGS").map(m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.unit)})</option>`).join("");
+  let edit=null;
+  $("#m").insertAdjacentHTML("beforeend",`<details class="card c2" id="rcCard"><summary>Mix recipes</summary>
+  ${sp.map(s=>`<div class="row"><div>${esc(s.name)}${s.is_active?"":'<span class="tag">Off</span>'}<small>${esc(s.rcc_type)}: ${s.items.map(i=>num(i.qty_per_unit)+" "+esc(i.unit)+" "+esc(i.material)).join(", ")}</small></div>
+    <div style="text-align:right"><button class="sm" data-ed="${s.id}">Edit</button> <button class="sm" data-rs="${s.id}" data-v="${s.is_active?1:0}">${s.is_active?"Switch off":"Switch on"}</button></div></div>`).join("")||'<p class="mu">No recipes yet.</p>'}
+  <h3 id="rcTitle">New recipe</h3>
+  <label for="rcName">Name (for example M25 slab mix)</label><input id="rcName">
+  <label for="rcPt">RCC type</label><select id="rcPt">${pt.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+  <label>Materials for ONE unit</label><div id="rcRows"></div>
+  <button class="sm" id="rcAdd" type="button" style="margin-top:10px">Add another material</button>
+  <button class="go" id="rcSave">Save recipe</button></details>
+  <details class="card c4"><summary>Add a material (cement, sand, steel...)</summary>
+  <label for="mnName">Name</label><input id="mnName">
+  <label for="mnUnit">Stock unit (Bags for cement; Tons, Kg, Nos for others)</label><input id="mnUnit">
+  <button class="go" id="mnSave">Add material</button></details>`);
+  const addRow=(m,q)=>{
+    const d=document.createElement("div");d.className="rb";
+    d.innerHTML=`<select class="rm">${mopts}</select><input class="rq" type="number" inputmode="decimal" min="0" step="any" placeholder="per unit"><button class="sm" type="button" aria-label="Remove">×</button>`;
+    if(m)d.querySelector(".rm").value=m;
+    if(q)d.querySelector(".rq").value=q;
+    d.querySelector("button").onclick=()=>d.remove();
+    $("#rcRows").appendChild(d);
+  };
+  addRow();
+  $("#rcAdd").onclick=()=>addRow();
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{
+    const s=sp.find(x=>x.id==b.dataset.ed);edit=s.id;
+    $("#rcCard").open=true;$("#rcTitle").textContent="Edit recipe";$("#rcName").value=s.name;$("#rcPt").value=s.rcc_type_id;$("#rcPt").disabled=true;
+    $("#rcRows").innerHTML="";s.items.forEach(i=>addRow(i.material_id,i.qty_per_unit));
+    $("#rcSave").textContent="Update recipe";$("#rcName").scrollIntoView({behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{
+    try{await call("PUT",`/mix-specs/${b.dataset.rs}`,{is_active:b.dataset.v!=="1"});toast("Recipe updated.");draw()}catch(e){fail(e)}
+  });
+  $("#rcSave").onclick=async()=>{
+    const items=[...document.querySelectorAll("#rcRows .rb")].map(r=>({material_id:+r.querySelector(".rm").value,qty_per_unit:parseFloat(r.querySelector(".rq").value)}));
+    const body={name:$("#rcName").value.trim(),items};
+    try{
+      if(edit)await call("PUT",`/mix-specs/${edit}`,body);
+      else await call("POST","/mix-specs",{...body,rcc_type_id:+$("#rcPt").value});
+      toast("Recipe saved.");draw();
+    }catch(e){fail(e)}
+  };
+  $("#mnSave").onclick=async()=>{
+    const body={name:$("#mnName").value.trim(),unit:$("#mnUnit").value.trim()};
+    if(!body.name||!body.unit){toast("Name and stock unit are required.",true);return}
+    try{await call("POST","/materials",body);toast("Material added.");draw()}
+    catch(e){fail(e)}
+  };
+}
+
+const segB=(attr,list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button ${attr}="${k}" class="${cur===k?"on":""}">${t}</button>`).join("")}</div>`;
+const attSeg=cur=>isAdmin()?segB("data-am",[["report","Report"],["mark","Mark today"]],cur):"";
+const isoD=d=>{const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+
+// date range for the staff report chips
+function attRange(k){
+  const t=new Date();t.setHours(12,0,0,0);const dow=(t.getDay()+6)%7,mk=(y,m,d)=>new Date(y,m,d,12);
+  if(k==="today")return[isoD(t),isoD(t)];
+  if(k==="week")return[isoD(mk(t.getFullYear(),t.getMonth(),t.getDate()-dow)),isoD(t)];
+  if(k==="lweek")return[isoD(mk(t.getFullYear(),t.getMonth(),t.getDate()-dow-7)),isoD(mk(t.getFullYear(),t.getMonth(),t.getDate()-dow-1))];
+  if(k==="month")return[isoD(mk(t.getFullYear(),t.getMonth(),1)),isoD(t)];
+  return[isoD(mk(t.getFullYear(),t.getMonth()-1,1)),isoD(mk(t.getFullYear(),t.getMonth(),0))];
+}
+const adminSeg=cur=>segB("data-ad",[["setup","Setup"],["users","Users"]],cur);
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-ad]");if(a){S.tab=a.dataset.ad;S.ref=null;draw();return}
+  const m=e.target.closest("[data-am]");if(m){S.am=m.dataset.am;draw();return}
+  const r=e.target.closest("[data-ar]");if(r){S.ar=r.dataset.ar;draw();return}
+});
+
+function draw(){
+  if(!S.token)return loginView();
+  const tabs=[["add","Add stock"],["prod","Production"],["log","Log"],["att","Staff"]].concat(isAdmin()?[["home","Stock"],["setup","Admin"]]:[]);
+  if(!tabs.some(t=>t[0]===S.tab||(t[0]==="setup"&&S.tab==="users")))S.tab=tabs[0][0];
+  const onTab=t=>S.tab===t||(t==="setup"&&S.tab==="users");
+  $("#root").innerHTML=`<header>${logo}<b>SiteLedger</b>
+    <select id="si" aria-label="Site">${S.sites.map(s=>`<option value="${s.id}" ${s.id===S.site?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+    <button id="lo">Log out</button></header><main id="m"></main>
+    <nav>${tabs.map(t=>`<button data-t="${t[0]}" class="${onTab(t[0])?"on":""}">${t[1]}</button>`).join("")}</nav>`;
+  $("#si").onchange=e=>{S.site=+e.target.value;keep();draw()};
+  $("#lo").onclick=out;
+  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.ref=null;draw()});
+  if(!S.site&&!["setup","users"].includes(S.tab)){$("#m").innerHTML=`<p>No site is assigned to you. Ask the admin to add you to a site.</p>`;return}
+  V[S.tab]().catch(fail);
+}
+const row=(a,b,u)=>`<div class="row"><div>${esc(a)}</div><div class="n">${num(b)}<span class="u">${esc(u)}</span></div></div>`;
+const opts=(arr,f)=>arr.map(f).join("");
+const cementOf=st=>st.filter(m=>String(m.unit).toUpperCase()==="BAGS");
+const noSizes=`<p>No RCC types yet. The admin adds them under Admin.</p>`;
+
+async function prodCast(){
+  const [pt,h]=await Promise.all([
+    call("GET","/rcc-types"),
+    call("GET",`/sites/${S.site}/rcc-production`)
+  ]);
+  let list;
+  if(isAdmin()){
+    const st=await call("GET",`/sites/${S.site}/stock`);
+    list=st.map(m=>({material_id:m.material_id,name:m.name,unit:m.unit,balance:m.balance}));
+  }else{
+    const ml=await call("GET",`/sites/${S.site}/material-list`);
+    list=ml.map(m=>({material_id:m.id,name:m.name,unit:m.unit,balance:null}));
+  }
+  const cement=cementOf(list);
+  if(!pt.length||!cement.length){$("#pm").innerHTML=!pt.length?noSizes:`<p>No cement material (unit Bags) exists yet. The admin adds it under Admin.</p>`;return}
+  $("#pm").innerHTML=`<label for="pt">RCC type</label><select id="pt">${opts(pt,p=>`<option value="${p.id}" data-c="${p.bags_per_unit==null?"":p.bags_per_unit}">${esc(p.name)}${p.size?" ("+esc(p.size)+")":""}</option>`)}</select>
+  <label for="wd">Cement to use</label><select id="wd">${opts(cement,w=>`<option value="${w.material_id}" data-b="${w.balance==null?"":w.balance}">${esc(w.name)}</option>`)}</select>
+  <label for="q">Units cast</label><input id="q" type="number" inputmode="numeric" min="1" step="1">
+  <label for="n">Note (optional)</label><input id="n">
+  <div class="pv" id="pv"></div><button class="go" id="go">Save production</button>
+  <h2>Recent production</h2>${h.slice(0,8).map(r=>`<div class="row"><div>${esc(r.rcc_type)}${r.reversed?'<span class="tag">Reversed</span>':""}<small>${esc(r.date)} · ${esc(r.by)}</small>${isAdmin()&&!r.reversed?`<button class="sm" data-r="${r.id}">Reverse</button>`:""}</div><div class="n">${num(r.quantity)}<span class="u">nos · ${num(r.bags_consumed)} bags</span></div></div>`).join("")||'<p class="mu">Nothing yet.</p>'}`;
+
+  // show how many bags this run will use, and block it if stock is short
+  const calc=()=>{
+    const o=$("#pt").selectedOptions[0],w=$("#wd").selectedOptions[0],q=+$("#q").value,c=parseFloat(o.dataset.c);
+    const bStr=w.dataset.b,b=(bStr===undefined||bStr==="")?null:+bStr;
+    const pv=$("#pv"),go=$("#go");
+    if(isNaN(c)){pv.className="pv bad";pv.innerHTML="No cement factor is set for this type. Ask the admin to set one under Admin.";go.disabled=true;return}
+    const need=Math.round(c*(q||0)*1000)/1000,short=b!==null&&need>b;
+    pv.className="pv"+(short?" bad":"");
+    pv.innerHTML=(b!==null)?`${num(c)} bags per unit. This run uses <b>${num(need)} bags</b> of ${num(b)} bags in stock.${short?"<br>Not enough cement for this many units.":""}`
+    :`${num(c)} bags per unit. This run uses <b>${num(need)} bags</b>.`;
+    go.disabled=!(q>0)||short;
+  };
+  ["pt","wd","q"].forEach(i=>$("#"+i).oninput=calc);calc();
+  $("#go").onclick=async()=>{
+    $("#go").disabled=true;
+    try{
+      const r=await call("POST","/rcc-production",{site_id:S.site,rcc_type_id:+$("#pt").value,cement_material_id:+$("#wd").value,quantity:+$("#q").value,note:$("#n").value,client_ref:ref()});
+      S.ref=null;toast(`Saved. Used ${num(r.bags_consumed)} bags of cement.`);draw();
+    }catch(e){fail(e);calc()}
+  };
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{
+    const why=prompt("Reason for reversing this run (at least 5 letters)");
+    if(!why)return;
+    try{await call("POST",`/admin/rcc-production/${b.dataset.r}/reverse`,{reason:why});toast("Run reversed. Cement and units restored.");draw()}catch(e){fail(e)}
+  });
+}
+
+async function prodIssue(){
+  const pt=await call("GET","/rcc-types");
+  if(!pt.length){$("#pm").innerHTML=noSizes;return}
+  let bal={};
+  if(isAdmin()){
+    const pl=await call("GET",`/sites/${S.site}/rcc`);
+    bal=Object.fromEntries(pl.map(p=>[p.rcc_type_id,p.balance]));
+  }
+  $("#pm").innerHTML=`<label for="pt">RCC type</label><select id="pt">${opts(pt,p=>`<option value="${p.id}">${esc(p.name)}${isAdmin()?` (${num(bal[p.id]||0)} in stock)`:""}</option>`)}</select>
+  <label for="q">Quantity issued</label><input id="q" type="number" inputmode="numeric" min="1" step="1">
+  <label for="p">Issued to (optional)</label><input id="p"><label for="n">Note (optional)</label><input id="n">
+  <button class="go" id="go">Record units issued</button>`;
+  $("#go").onclick=async()=>{
+    $("#go").disabled=true;
+    try{
+      await call("POST","/rcc-usage",{site_id:S.site,rcc_type_id:+$("#pt").value,quantity:Math.round(+$("#q").value),party:$("#p").value,note:$("#n").value,client_ref:ref()});
+      S.ref=null;toast("Units recorded as issued.");draw();
+    }catch(e){fail(e);$("#go").disabled=false}
+  };
+}
+
+async function prodBatch(){
+  const [sp,h]=await Promise.all([
+    call("GET","/mix-specs"),
+    call("GET",`/sites/${S.site}/casting`)
+  ]);
+  let bal={};
+  if(isAdmin()){
+    const st=await call("GET",`/sites/${S.site}/stock`);
+    bal=Object.fromEntries(st.map(m=>[m.material_id,m.balance]));
+  }
+  $("#pm").innerHTML=`<h2>Units batched today</h2>
+  ${sp.length?sp.map(s=>`<div class="pk"><div>${esc(s.name)}<small>${esc(s.rcc_type)} · ${s.items.map(i=>num(i.qty_per_unit)+" "+esc(i.unit)+" "+esc(i.material)).join(", ")}</small></div><input type="number" inputmode="numeric" min="0" step="1" data-s="${s.id}" placeholder="0" aria-label="${esc(s.name)}"></div>`).join("")+`<div class="pv" id="pv"></div><label for="n">Note (optional)</label><input id="n"><button class="go" id="go">Save batch</button>`:'<p class="mu">No mix recipes yet. The admin adds them under Admin.</p>'}
+  <h2>Recent batches</h2>${h.map(r=>`<div class="row"><div>${esc(r.spec)}${r.reversed?'<span class="tag">Reversed</span>':""}<small>${esc(r.date)} · ${esc(r.by)} · ${r.lines.map(l=>num(l.consumed)+" "+esc(l.unit)+" "+esc(l.name)).join(", ")}</small>${isAdmin()&&!r.reversed?`<button class="sm" data-rv="${r.id}">Reverse</button>`:""}</div><div class="n">${num(r.units)}<span class="u">units</span></div></div>`).join("")||'<p class="mu">Nothing yet.</p>'}`;
+  if(sp.length){
+    // add up the materials needed for everything entered, then compare with stock
+    const calc=()=>{
+      const use={};
+      document.querySelectorAll("[data-s]").forEach(i=>{
+        const q=Math.round(+i.value)||0;if(q<=0)return;
+        sp.find(s=>s.id==i.dataset.s).items.forEach(it=>{
+          const u=use[it.material_id]||(use[it.material_id]={n:it.material,u:it.unit,v:0});u.v+=it.qty_per_unit*q});
+      });
+      const rows=Object.entries(use);
+      const short=isAdmin()&&rows.some(([id,u])=>u.v>(bal[id]||0)+1e-9);
+      const pv=$("#pv");
+      pv.className="pv"+(short?" bad":"");
+      pv.innerHTML=rows.length?rows.map(([id,u])=>`${esc(u.n)}: <b>${num(u.v)}</b> ${esc(u.u)}${isAdmin()?` <span class="mu">(in stock ${num(bal[id]||0)})</span>`:""}`).join("<br>")+(short?"<br>Not enough stock for this batch.":"")
+        :"Enter how many units were batched for each recipe.";
+      $("#go").disabled=!rows.length||short;
+    };
+    document.querySelectorAll("[data-s]").forEach(i=>i.oninput=calc);calc();
+    $("#go").onclick=async()=>{
+      const entries=[...document.querySelectorAll("[data-s]")].map(i=>({spec_id:+i.dataset.s,quantity:Math.round(+i.value)})).filter(e=>e.quantity>0);
+      $("#go").disabled=true;
+      try{await call("POST","/casting",{site_id:S.site,entries,note:$("#n").value,client_ref:ref()});S.ref=null;toast("Batch saved. Stock updated.");draw()}
+      catch(e){fail(e);calc()}
+    };
+  }
+  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=async()=>{
+    const why=prompt("Reason for reversing this batch (at least 5 letters)");
+    if(!why)return;
+    try{await call("POST",`/admin/casting/${b.dataset.rv}/reverse`,{reason:why});toast("Batch reversed. Materials restored.");draw()}catch(e){fail(e)}
+  });
+}
+
+const seg=(list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button data-pm="${k}" class="${cur===k?"on":""}">${t}</button>`).join("")}</div>`;
+
+// one function per tab; draw() picks the right one from S.tab
+const V={
+async home(){
+  const [st,pl]=await Promise.all([call("GET",`/sites/${S.site}/stock`),call("GET",`/sites/${S.site}/rcc`)]);
+  $("#m").innerHTML=`<div class="card c1"><div class="ch">Materials</div>${st.map(m=>row(m.name,m.balance,m.unit)).join("")||'<p class="mu">No materials yet.</p>'}</div>
+  <div class="card c2"><div class="ch">Precast RCC</div>${pl.map(p=>row(p.name,p.balance,"nos")).join("")||'<p class="mu">No RCC types yet.</p>'}</div>`;
+},
+
+async add(){
+  const [ms,pt]=await Promise.all([call("GET","/materials"),call("GET","/rcc-types")]);
+  if(!ms.length&&!pt.length){$("#m").innerHTML=`<p>Nothing to receive yet. The admin adds materials and RCC types under Admin.</p>`;return}
+  let sup=[];try{sup=JSON.parse(localStorage.getItem("sup")||"[]")}catch(e){}
+  const itemOpts=`<option value="">Choose item</option>`+
+    (ms.length?`<optgroup label="Materials">${opts(ms,m=>`<option value="m${m.id}">${esc(m.name)} (${esc(m.unit)})</option>`)}</optgroup>`:"")+
+    (pt.length?`<optgroup label="Precast RCC (bought)">${opts(pt,p=>`<option value="r${p.id}">${esc(p.name)} (nos)</option>`)}</optgroup>`:"");
+
+  $("#m").innerHTML=`<h2>Delivery details</h2>
+  <label for="sp">Supplier</label><input id="sp" list="spl" autocomplete="off"><datalist id="spl">${sup.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  <label for="vh">Truck / vehicle number (optional)</label><input id="vh" autocapitalize="characters" autocomplete="off">
+  <h2>What came in this truck</h2><div id="lns"></div>
+  <button class="sm" id="more" type="button" style="margin-top:10px">Add another item</button>
+  <label for="n">Note (optional)</label><input id="n">
+  <div class="pv" id="pv"></div><button class="go" id="go">Add to stock</button>`;
+  const addLine=()=>{
+    const d=document.createElement("div");d.className="ln";
+    d.innerHTML=`<select class="li" aria-label="Item">${itemOpts}</select><input class="lq" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Quantity"><button class="sm" type="button" aria-label="Remove">×</button>`;
+    d.querySelector("button").onclick=()=>{
+      if(document.querySelectorAll(".ln").length>1){d.remove();calc()}
+      else{d.querySelector(".li").value="";d.querySelector(".lq").value="";calc()}
+    };
+    d.querySelector(".li").oninput=calc;d.querySelector(".lq").oninput=calc;
+    $("#lns").appendChild(d);
+  };
+  const read=()=>[...document.querySelectorAll(".ln")].map(r=>{
+    const v=r.querySelector(".li").value;
+    const q=parseFloat(r.querySelector(".lq").value);
+    return {v,q};
+  }).filter(x=>x.v||!isNaN(x.q));
+
+  function calc(){
+    const L=read(),bad=L.some(x=>!x.v||!(x.q>0)||(x.v[0]==="r"&&!Number.isInteger(x.q)));
+    const ids=L.map(x=>x.v),dup=new Set(ids).size!==ids.length;
+    const pv=$("#pv");pv.className="pv"+(bad||dup?" bad":"");
+    pv.innerHTML=!L.length?"Add the items and quantities that came in.":dup?"The same item is listed twice. Add the amounts together.":bad?"Every line needs an item and a quantity (RCC units in whole numbers).":`<b>${L.length}</b> item${L.length>1?"s":""} will be added to stock.`;
+    $("#go").disabled=!L.length||bad||dup;
+  }
+  addLine();$("#more").onclick=()=>{addLine();calc()};calc();
+  $("#go").onclick=async()=>{
+    const supplier=$("#sp").value.trim();
+    if(!supplier){toast("Enter the supplier name.",true);$("#sp").focus();return}
+    const items=read().map(x=>({kind:x.v[0]==="r"?"rcc":"material",id:+x.v.slice(1),quantity:x.q}));
+    $("#go").disabled=true;
+    try{
+      const r=await call("POST","/receipts",{site_id:S.site,supplier,vehicle:$("#vh").value.trim(),note:$("#n").value.trim(),items,client_ref:ref()});
+      try{localStorage.setItem("sup",JSON.stringify([supplier,...sup.filter(x=>x!==supplier)].slice(0,30)))}catch(e){}
+      S.ref=null;toast(r.duplicate?"Already saved.":`Saved. ${items.length} item${items.length>1?"s":""} added to stock.`);draw();
+    }catch(e){fail(e);calc()}
+  };
+},
+
+async att(){ return (isAdmin()&&S.am!=="mark") ? V.attReport() : V.attMark(); },
+
+async attReport(){
+  const k=S.ar||"week", site=S.asite||0, [f,t]=attRange(k);
+  const rows=await call("GET",`/admin/attendance/workers?from=${f}&to=${t}&site_id=${site}`);
+  const T=rows.reduce((a,r)=>({d:a.d+r.pay_units,a:a.a+r.absent,h:a.h+r.half_day,amt:a.amt+(r.amount||0),nm:a.nm+(r.marked?0:1)}),{d:0,a:0,h:0,amt:0,nm:0});
+  const bySite={};rows.forEach(r=>{const b=bySite[r.site]||(bySite[r.site]={d:0,a:0,n:0});b.d+=r.pay_units;b.a+=r.absent;b.n++});
+  const dt=x=>new Date(x+"T12:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+  const R=[["today","Today"],["week","This week"],["lweek","Last week"],["month","This month"],["lmonth","Last month"]];
+  $("#m").innerHTML=`${attSeg("report")}
+  <div class="chips">${R.map(([id,tx])=>`<button data-ar="${id}" class="${k===id?"on":""}">${tx}</button>`).join("")}</div>
+  <label for="asite">Site</label><select id="asite"><option value="0">All sites</option>${S.sites.map(x=>`<option value="${x.id}" ${x.id===site?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+  <p class="mu" style="margin:10px 0 0">${f===t?dt(f):dt(f)+" to "+dt(t)}</p>
+  <div class="tiles">
+    <div class="tile" style="--tint:var(--t1)"><b>${num(T.d)}</b><span>Days worked${k==="today"?" (people present)":""}</span></div>
+    <div class="tile" style="--tint:var(--t5)"><b>${num(T.a)}</b><span>Absent days</span></div>
+    <div class="tile" style="--tint:var(--t3)"><b>${num(T.h)}</b><span>Half days</span></div>
+    ${k==="today"?`<div class="tile" style="--tint:var(--t4)"><b>${num(T.nm)}</b><span>Not marked yet</span></div>`:`<div class="tile" style="--tint:var(--t2)"><b>${T.amt>0?"₹"+num(T.amt):"–"}</b><span>Wages for the period</span></div>`}
+  </div>
+  <div class="card c2"><div class="ch">By site</div>${Object.entries(bySite).map(([n,b])=>`<div class="row"><div>${esc(n)}<small>${b.n} worker${b.n===1?"":"s"} · ${num(b.a)} absent</small></div><div class="n">${num(b.d)}<span class="u">days</span></div></div>`).join("")||'<p class="mu">No workers yet. Add them under Admin.</p>'}</div>
+  <div class="card c1"><div class="ch">By worker</div>${rows.map(r=>`<div class="row"><div>${esc(r.name)}${r.role?" · "+esc(r.role):""}${k==="today"&&!r.marked?'<span class="tag">Not marked</span>':""}<small>${esc(r.site)} · P ${r.present} · ½ ${r.half_day} · A ${r.absent} · L ${r.leave}</small></div><div style="text-align:right"><div class="n">${num(r.pay_units)}<span class="u">days</span></div>${r.amount!=null?`<small>₹${num(r.amount)}</small>`:""}</div></div>`).join("")||'<p class="mu">No workers yet.</p>'}</div>`;
+  $("#asite").onchange=e=>{S.asite=+e.target.value;draw()};
+},
+
+async attMark(){
+  const [ws,rs]=await Promise.all([
+    call("GET",`/sites/${S.site}/workers`),
+    call("GET",`/sites/${S.site}/attendance`)
+  ]);
+  if(!ws.length){
+    $("#m").innerHTML=`${attSeg("mark")}<p class="mu">No workers added yet. The admin adds them under Admin.</p>`;
+    return;
+  }
+  const st={}; rs.forEach(r=>st[r.worker_id]=r.status);
+  $("#m").innerHTML=`${attSeg("mark")}<h2>Today's attendance</h2>
+  ${ws.map(w=>`<div class="row">
+    <div>${esc(w.name)}${w.role?" · "+esc(w.role):""}</div>
+    <div style="display:flex;gap:4px">
+      <button class="sm" data-st="PRESENT" data-w="${w.id}" style="${st[w.id]==="PRESENT"?"background:var(--accent);color:var(--onaccent)":""}">P</button>
+      <button class="sm" data-st="HALF_DAY" data-w="${w.id}" style="${st[w.id]==="HALF_DAY"?"background:var(--accent);color:var(--onaccent)":""}">½</button>
+      <button class="sm" data-st="ABSENT"  data-w="${w.id}" style="${st[w.id]==="ABSENT" ?"background:var(--accent);color:var(--onaccent)":""}">A</button>
+      <button class="sm" data-st="LEAVE"   data-w="${w.id}" style="${st[w.id]==="LEAVE"  ?"background:var(--accent);color:var(--onaccent)":""}">L</button>
+    </div>
+  </div>`).join("")}
+  <button class="go" id="attGo">Save attendance</button>`;
+  const picks={};
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{
+    picks[b.dataset.w]=b.dataset.st;
+    document.querySelectorAll(`[data-w="${b.dataset.w}"]`).forEach(x=>x.style.background="");
+    b.style.background="var(--accent)";b.style.color="var(--onaccent)";
+  });
+  $("#attGo").onclick=async()=>{
+    const entries=Object.entries(picks).map(([w,s])=>({worker_id:+w,status:s}));
+    if(!entries.length){toast("Nothing to save.",true);return}
+    try{await call("POST",`/sites/${S.site}/attendance`,{entries});toast("Attendance saved.");draw()}
+    catch(e){fail(e)}
+  };
+},
+
+async users(){
+  const [us,rq]=await Promise.all([call("GET","/users"),call("GET","/user-requests?status=PENDING")]);
+  const sites=S.sites;
+  // random 8-character password, no look-alike letters
+  const gen=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let s="";crypto.getRandomValues(new Uint8Array(8)).forEach(v=>s+=a[v%a.length]);return s};
+  $("#m").innerHTML=`${adminSeg("users")}${rq.length?`<div class="card c5"><div class="ch">Waiting for approval</div>${rq.map(r=>`<div class="row"><div>${esc(r.name)}<small>${esc(r.username)} · ${esc(r.site)}</small><button class="sm" data-ap="${r.id}">Approve</button><button class="sm" data-rj="${r.id}">Reject</button></div></div>`).join("")}</div>`:""}
+  <details class="card c1" open><summary>People</summary>${us.map(u=>`<div class="row"><div>${esc(u.name)}${u.role==="admin"?'<span class="tag">Admin</span>':""}${u.is_active?"":'<span class="tag">Off</span>'}
+    <small>${esc(u.username)} · ${u.role==="admin"?"all sites":(u.sites.map(s=>esc(s.name)).join(", ")||"no site yet")}</small>
+    ${u.id!==S.user.id?`<button class="sm" data-ac="${u.id}" data-v="${u.is_active?1:0}">${u.is_active?"Switch off":"Switch on"}</button>`:""}
+    ${u.role==="supervisor"?`<button class="sm" data-st="${u.id}">Sites</button>`:""}</div></div>`).join("")}</details>
+  <div id="stBox"></div>
+  <details class="card c4"><summary>Add a supervisor</summary>
+  <label for="uN">Full name</label><input id="uN">
+  <label for="uU">Username (letters, digits, _ or .)</label><input id="uU" autocapitalize="none" autocomplete="off">
+  <label for="uP">Password (at least 6 characters)</label><input id="uP" autocomplete="off">
+  <button class="sm" id="uG" type="button" style="margin-top:8px">Generate password</button>
+  <label>Sites this person can use</label>
+  ${sites.map(s=>`<label class="ck"><input type="checkbox" value="${s.id}" data-us>${esc(s.name)}</label>`).join("")}
+  <button class="go" id="uGo">Create login</button></details>`;
+  $("#uG").onclick=()=>{$("#uP").value=gen()};
+  $("#uGo").onclick=async()=>{
+    const site_ids=[...document.querySelectorAll("[data-us]:checked")].map(c=>+c.value);
+    const name=$("#uN").value.trim(),username=$("#uU").value.trim(),password=$("#uP").value;
+    if(!site_ids.length){toast("Pick at least one site.",true);return}
+    $("#uGo").disabled=true;
+    try{
+      await call("POST","/users",{name,username,password,role:"supervisor",site_ids});
+      alert(`Login created.\n\nUsername: ${username}\nPassword: ${password}\n\nShare these with ${name}.`);
+      draw();
+    }catch(e){fail(e);$("#uGo").disabled=false}
+  };
+
+  document.querySelectorAll("[data-ap]").forEach(b=>b.onclick=async()=>{
+    try{await call("POST",`/user-requests/${b.dataset.ap}/approve`);toast("Approved. They can log in now.");draw()}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-rj]").forEach(b=>b.onclick=async()=>{
+    const why=prompt("Reason for rejecting (optional)")||"";
+    try{await call("POST",`/user-requests/${b.dataset.rj}/reject`,{reason:why});toast("Request rejected.");draw()}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=async()=>{
+    const p=prompt(`New password for ${b.dataset.n} (at least 6 characters)`);
+    if(!p)return;
+    try{await call("POST",`/users/${b.dataset.pw}/reset-password`,{password:p});alert(`Password changed.\n\nNew password for ${b.dataset.n}: ${p}`)}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=async()=>{
+    const off=b.dataset.v==="1";
+    if(off&&!confirm("Switch this person off? They will not be able to log in."))return;
+    try{await call("POST",`/users/${b.dataset.ac}/${off?"deactivate":"activate"}`);toast(off?"Switched off.":"Switched on.");draw()}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{
+    const u=us.find(x=>x.id==b.dataset.st),has=new Set(u.sites.map(s=>s.id)),box=$("#stBox");
+    box.innerHTML=`<h2>Sites for ${esc(u.name)}</h2>${sites.map(s=>`<label class="ck"><input type="checkbox" value="${s.id}" ${has.has(s.id)?"checked":""}>${esc(s.name)}</label>`).join("")}<button class="go" id="stSave">Save sites</button>`;
+    box.scrollIntoView({behavior:"smooth"});
+    $("#stSave").onclick=async()=>{
+      try{
+        for(const s of sites){
+          const want=box.querySelector(`input[value="${s.id}"]`).checked;
+          if(want&&!has.has(s.id))await call("POST",`/users/${u.id}/sites`,{site_id:s.id});
+          if(!want&&has.has(s.id))await call("DELETE",`/users/${u.id}/sites/${s.id}`);
+        }
+        toast("Sites updated.");draw();
+      }catch(e){fail(e)}
+    };
+  });
+},
+
+async prod(){
+  $("#m").innerHTML=seg([["cast","Cast"],["batch","Batched"],["issue","Issued"]],S.pm)+`<div id="pm"></div>`;
+  document.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{S.pm=b.dataset.pm;S.ref=null;draw()});
+  await ({cast:prodCast,batch:prodBatch,issue:prodIssue}[S.pm]||prodCast)();
+},
+
+async log(){
+  const x=await call("GET",`/sites/${S.site}/log?limit=60`);
+  const L={IN:"Received",USAGE:"Used",OUT:"Issued",PRODUCED:"Cast",ADJUST_PLUS:"Correction",ADJUST_MINUS:"Correction",ADMIN_PLUS:"Correction",ADMIN_MINUS:"Correction",TRANSFER_IN:"Transfer in",TRANSFER_OUT:"Transfer out"};
+  const plus=t=>["IN","PRODUCED","ADJUST_PLUS","ADMIN_PLUS","TRANSFER_IN"].includes(t);
+  $("#m").innerHTML=`<h2>Recent entries</h2>${x.map(t=>`<div class="row"><div>${esc(t.item)}<small>${L[t.type]||esc(t.type)} · ${esc(t.date)}${t.party?" · "+esc(t.party):""}${t.note?" · "+esc(t.note):""}</small>${t.editable?`<button class="sm" data-e="${t.id}" data-k="${t.kind}" data-q="${t.quantity}">Edit</button><button class="sm" data-d="${t.id}" data-k="${t.kind}">Delete</button>`:""}</div><div class="n"><span class="sg">${plus(t.type)?"+":"−"}</span>${num(t.quantity)}<span class="u">${esc(t.unit)}</span></div></div>`).join("")||'<p class="mu">Nothing yet.</p>'}
+  <p class="mu">You can change or delete your own entry for one hour only.</p>`;
+  const path=k=>k==="rcc"?"/rcc-txns/":"/txns/";
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{
+    const v=prompt("New quantity",b.dataset.q);
+    if(!v)return;
+    try{await call("PUT",path(b.dataset.k)+b.dataset.e,{quantity:b.dataset.k==="rcc"?Math.round(+v):parseFloat(v)});toast("Entry changed.");draw()}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete this entry?"))return;
+    try{await call("DELETE",path(b.dataset.k)+b.dataset.d);toast("Entry deleted.");draw()}catch(e){fail(e)}
+  });
+},
+
+async setup(){
+  const [data,workers]=await Promise.all([
+    call("GET","/admin/setup-data"),
+    S.site?call("GET",`/sites/${S.site}/workers`):Promise.resolve([])
+  ]);
+  const pt=data.rcc_types,ms=data.materials,sp=data.specs;
+  $("#m").innerHTML=`${adminSeg("setup")}<details class="card c1"><summary>RCC types and cement per unit</summary>${pt.map(p=>`<div class="row"><div>${esc(p.name)}${p.is_active?"":'<span class="tag">Off</span>'}<small>${esc(p.size||"No size noted")}</small></div>
+    <div style="text-align:right"><div class="n">${p.bags_per_unit==null?"–":num(p.bags_per_unit)}<span class="u">bags</span></div>
+    <button class="sm" data-id="${p.id}" data-n="${esc(p.name)}">Change factor</button><button class="sm" data-a="${p.id}" data-on="${p.is_active?1:0}">${p.is_active?"Switch off":"Switch on"}</button></div></div>`).join("")||'<p class="mu">No types yet.</p>'}
+  <h3>Add an RCC type</h3><label for="nm">Name</label><input id="nm"><label for="sz">Size (optional, for example 600 x 300 x 150 mm)</label><input id="sz">
+  <label for="cf">Cement needed per unit (bags)</label><input id="cf" type="number" inputmode="decimal" min="0" step="any">
+  <button class="go" id="go">Add type</button></details>`;
+  document.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{
+    const v=prompt(`New cement bags per unit for ${b.dataset.n}. It applies from today; earlier production keeps its old factor.`);
+    if(v==null||v.trim()==="")return;
+    try{await call("POST",`/rcc-types/${b.dataset.id}/cement`,{bags_per_unit:parseFloat(v)});toast("Factor changed.");draw()}catch(e){fail(e)}
+  });
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+    try{await call("PUT",`/rcc-types/${b.dataset.a}`,{is_active:b.dataset.on!=="1"});toast("Type updated.");draw()}catch(e){fail(e)}
+  });
+  $("#go").onclick=async()=>{
+    $("#go").disabled=true;
+    try{
+      await call("POST","/rcc-types",{name:$("#nm").value.trim(),size:$("#sz").value.trim(),bags_per_unit:parseFloat($("#cf").value)});
+      toast("Type added.");draw();
+    }catch(e){fail(e);$("#go").disabled=false}
+  };
+
+  $("#m").insertAdjacentHTML("beforeend",`
+    <details class="card c3"><summary>Workers at this site</summary>
+    ${!S.site?'<p class="mu">Pick a site in the header to manage its workers.</p>':(workers.length?workers.map(w=>`<div class="row">
+              <div>${esc(w.name)}${w.role?" · "+esc(w.role):""}${w.phone?" · "+esc(w.phone):""}
+                <small>${w.daily_wage?"₹"+num(w.daily_wage)+"/day":""}</small>
+              </div>
+            </div>`).join("")
+          :'<p class="mu">No workers yet.</p>')
+        +`<h3>Add a worker</h3>
+          <label for="wN">Name</label><input id="wN">
+          <label for="wRole">Role (mason, helper, driver…)</label><input id="wRole">
+          <label for="wPhone">Phone (optional)</label><input id="wPhone">
+          <label for="wWage">Daily wage ₹ (optional)</label>
+          <input id="wWage" type="number" inputmode="decimal" min="0" step="any">
+          <button class="go" id="wSave">Add worker</button>`
+    }
+    </details>
+  `);
+
+  if(S.site&&$("#wSave")){
+    $("#wSave").onclick=async()=>{
+      const name=$("#wN").value.trim();
+      if(!name){toast("Enter the worker's name.",true);return}
+      $("#wSave").disabled=true;
+      try{
+        await call("POST",`/sites/${S.site}/workers`,{
+          name,role:$("#wRole").value.trim(),phone:$("#wPhone").value.trim(),daily_wage:parseFloat($("#wWage").value)||0
+        });
+        toast("Worker added.");draw();
+      }catch(e){fail(e);$("#wSave").disabled=false}
+    };
+  }
+  await recipesPanel(sp,pt,ms);
+}
+};
+draw();
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(err=>{
+    console.warn('SW registration failed',err);
+  });
+}
+</script>
+</body>
+</html>

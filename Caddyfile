@@ -1,0 +1,14 @@
+{
+    auto_https off
+    admin off
+}
+:{$PORT} {
+    encode gzip
+    handle_path /api/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        root * /srv
+        file_server
+    }
+}

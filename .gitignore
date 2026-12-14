@@ -1,0 +1,7 @@
+.env
+.env.*
+build/
+.DS_Store
+Screenshot*
+*.log
+queries/schema.sql  

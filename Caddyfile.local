@@ -1,0 +1,17 @@
+:{$PORT} {
+    root * /app/web
+    file_server
+
+    @api path /health /login /me /signup-requests /bootstrap \
+              /sites /sites/* /materials /usage /stock-in \
+              /users /users/* /admin /admin/* \
+              /user-requests /user-requests/* \
+              /transfer-requests /transfer-requests/* \
+              /packing-specs /packing-specs/* /packing \
+              /pallet-types /pallet-types/* /pallet-production \
+              /pallet-stock-in /pallet-usage /pallet-txns /pallet-txns/* \
+              /receipts
+    reverse_proxy @api 127.0.0.1:8080
+
+    try_files {path} /index.html
+}
